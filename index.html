@@ -1588,7 +1588,6 @@ body::before{background:radial-gradient(55% 38% at 92% -4%,#ffe3bd 0,transparent
 
   <!-- ===== LAPORAN ===== -->
   <section id="view-laporan">
-    <button type="button" id="bd-buka">⚖️ Bandingkan Miniso 1 &amp; 2</button>
     <div class="lap-grid">
     <div class="ctl">
       <div class="seg" role="group" aria-label="Periode">
@@ -1652,6 +1651,7 @@ body::before{background:radial-gradient(55% 38% at 92% -4%,#ffe3bd 0,transparent
 
   <!-- ===== CATATAN MANAJER ===== -->
   <section id="view-catatan" hidden>
+    <div class="bd-baris"><button type="button" id="bd-buka">⚖️ Bandingkan cabang</button></div>
     <div class="acts">
       <button class="act in" data-act="add" data-t="pemasukan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Pemasukan</button>
       <button class="act out" data-act="add" data-t="pengeluaran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>Pengeluaran</button>
@@ -1944,7 +1944,8 @@ function sumDays(D){
 const db1=getDatabase(initializeApp(CFG1,"banding1")),db2=getDatabase(initializeApp(CFG2,"banding2"));
 (function(){
   const css=document.createElement("style");
-  css.textContent=`#bd-buka{width:100%;margin:0 0 12px;padding:11px;border:1px solid #cfe3dd;border-radius:14px;background:#fff;color:#17616b;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  css.textContent=`.bd-baris{display:flex;justify-content:flex-end;margin:0 0 8px}
+#bd-buka{padding:6px 12px;border:1px solid #0000001a;border-radius:999px;background:#fff;color:var(--a2,#17616b);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 #bd{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#f6f1e7;color:#0f292a;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}#bd[hidden]{display:none}
 #bd .w{max-width:720px;margin:auto;display:grid;gap:12px}
 #bd button{font:inherit;font-weight:800;border:1px solid #d8e4e1;background:#fffdf8;color:#0f292a;border-radius:12px;min-height:42px;padding:0 14px;cursor:pointer}
@@ -1953,7 +1954,7 @@ const db1=getDatabase(initializeApp(CFG1,"banding1")),db2=getDatabase(initialize
 #bd h2{margin:0;font-size:18px}#bd h3{margin:0 0 8px;font-size:14px}
 #bd .c{background:#fffdf8;border-radius:18px;padding:14px}
 #bd .b{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:800;margin-top:6px}
-#bd .t{height:14px;background:#eee7d8;border-radius:9px;overflow:hidden}#bd .t i{display:block;height:100%;background:#17616b}#bd .b.dua i{background:#e08a2e}
+#bd .t{height:14px;background:#eee7d8;border-radius:9px;overflow:hidden}#bd .t i{display:block;height:100%;background:#17616b}#bd .b.dua i{background:#475569}
 #bd table{width:100%;border-collapse:collapse;font-size:13px}#bd td,#bd th{padding:7px 2px;text-align:right;border-bottom:1px solid #efe6d3}#bd td:first-child,#bd th:first-child{text-align:left}
 #bd p{margin:8px 0 0;font-size:13px;font-weight:700;color:#476769}`;
   document.head.append(css);
@@ -2027,7 +2028,7 @@ const db1=getDatabase(initializeApp(CFG1,"banding1")),db2=getDatabase(initialize
 #cab button{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-radius:22px;background:#fffdf8;color:#0f292a;font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 26px #0004}
 #cab button:active{transform:scale(.98)}
 #cab b.no{flex:0 0 54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#007a5e;color:#fff;font-size:24px}
-#cab button+button b.no{background:#a85d12}
+#cab button+button b.no{background:#475569}
 #cab span{flex:1;min-width:0}#cab strong{display:block;font-size:18px}#cab small{display:block;margin-top:2px;font-size:12px;color:#64817d}
 #cab em{font-style:normal;font-size:24px;color:#9bb5b0}
 </style><div class="isi"><img src="logo.png" alt="Logo Sandaga Minisoccer"><h2>Selamat datang, Manajer</h2><p>Pilih cabang yang kamu kelola</p>`+
@@ -2042,9 +2043,9 @@ const db1=getDatabase(initializeApp(CFG1,"banding1")),db2=getDatabase(initialize
   if(v){
     const aktif=CAB==="2"?"2":"1",d=document.createElement("div");d.id="cab-bar";
     d.style.cssText="margin:0 0 10px";
-    const warna=aktif==="2"?"#a85d12":"#007a5e";
+    const warna=aktif==="2"?"#475569":"#007a5e";document.body.dataset.cab=aktif;
     d.innerHTML='<div role="group" aria-label="Pilih cabang" style="display:flex;gap:4px;padding:5px;border-radius:18px;background:#fff;box-shadow:0 4px 14px #0f292a12">'+["1","2"].map(n=>{const y=n===aktif;
-      return`<button type="button" data-c="${n}" aria-pressed="${y}" style="flex:1;min-height:46px;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:14px;cursor:pointer;background:${y?warna:"transparent"};color:${y?"#fff":"#64817d"}">${y?"✓ ":""}Miniso ${n}</button>`}).join("")+`</div><div style="margin-top:6px;text-align:center;font-size:12px;font-weight:700;color:${warna}">Sedang membuka data Miniso ${aktif}</div>`;
+      return`<button type="button" data-c="${n}" aria-pressed="${y}" style="flex:1;min-height:46px;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:14px;cursor:pointer;background:${y?warna:"transparent"};color:${y?"#fff":"#64817d"}">${y?"✓ ":""}Miniso ${n}</button>`}).join("")+`</div><div id="siap" role="status" aria-live="polite" style="margin-top:6px;text-align:center;font-size:12px;font-weight:700;color:${warna}">⏳ Memuat data Miniso ${aktif}…</div>`;
     d.onclick=e=>{const k=e.target.closest("button");if(!k||k.dataset.c===aktif)return;
       try{localStorage.setItem("sm_cabang",k.dataset.c);location.reload()}catch(_){alert("Pilihan cabang tidak bisa disimpan di HP ini.")}};
     v.before(d);
@@ -2078,6 +2079,18 @@ function repLabel(){
   const[a,b]=repRange();return a===b?dMed(a):`${dMed(a)} – ${dMed(b)}`;
 }
 
+/* status data laporan: memuat / siap diunduh / gagal */
+function statusData(){
+  const n=CAB==="2"?"2":"1",gagal=errs(REP_KEYS).length,siap=!gagal&&!missing(REP_KEYS).length;
+  $$('[data-act="excel"]').forEach(b=>{b.classList.toggle("siap",siap);b.classList.toggle("belum",!siap);b.setAttribute("aria-disabled",!siap)});
+  const el=$("#siap");if(!el)return;
+  const html=gagal?`⚠️ Data Miniso ${n} gagal dimuat <button type="button" id="ulang" style="font:inherit;border:1px solid currentColor;border-radius:999px;background:#fff;color:inherit;padding:2px 10px;cursor:pointer">Coba lagi</button>`
+    :!siap?`⏳ Memuat data Miniso ${n}…`
+    :!S.online?`⚠️ Offline · data Miniso ${n} mungkin belum terbaru`
+    :`✅ Data Miniso ${n} siap diunduh`;
+  if(el.dataset.isi!==html){el.dataset.isi=html;el.innerHTML=html}
+  const u=$("#ulang");if(u)u.onclick=e=>{e.stopPropagation();location.reload()};
+}
 function renderNet(){
   const n=$("#net");n.classList.toggle("off",!S.online);n.lastElementChild.textContent=S.online?"Terhubung":"Offline";
 }
@@ -2682,7 +2695,7 @@ function renderSide(){
 }
 setInterval(renderSide,60000);
 function render(){
-  renderNet();renderSide();ulBadge();
+  renderNet();renderSide();ulBadge();setTimeout(statusData);
   document.body.dataset.menu=S.tab;
   $("#view-laporan").hidden=S.tab!=="laporan";
   $("#view-tim").hidden=S.tab!=="tim";
@@ -3217,6 +3230,9 @@ function kapitalTim(D){
   return Object.fromEntries(Object.entries(D).map(([d,x])=>[d,{...x,inL:(x.inL||[]).map(l=>TAG.includes(l.tag)?{...l,title:String(l.title||"").toUpperCase(),sub:up(l.sub)}:l)}]));
 }
 async function exportExcel(){
+  if(errs(REP_KEYS).length){toast("Data gagal dimuat, tekan Coba lagi");return}
+  if(missing(REP_KEYS).length){toast("Data masih dimuat, tunggu sebentar");return}
+  renderLaporan();render(); /* hitung ulang dari data yang sudah lengkap */
   const L=S.last;if(!L){toast("Data belum siap");return}
   try{
     const{D:D0,P,label,harian,ra,rb}=L,D=kapitalTim(D0);
@@ -4487,6 +4503,11 @@ if(pintas)pintas.append(
   #km[data-mode=riwayat] #km-riw{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));padding:0 22px 22px}
 }
 </style>
+<style id="status-unduh">
+[data-act="excel"].belum{opacity:.45}
+.top-xls{position:relative}
+.top-xls.siap::after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:#4ade80;border:2px solid #fff}
+</style>
 <style id="tema-kontak">
 /* ===== Gaya seperti halaman Kontak tim: kepala berwarna, kartu bergaris kiri, dock pil. Satu warna per menu ===== */
 body[data-menu=laporan],#ly-lapis{--a:#007a63;--a2:#00564a;--bg1:#f2fbf6;--bg2:#d6efe3;--lembut:#d3efe7;--teks:#06352d}
@@ -4495,6 +4516,7 @@ body[data-menu=catatan]{--a:#ff9800;--a2:#c65f00;--bg1:#fff8ec;--bg2:#ffe8c2;--l
 #aj-lapis{--a:#dc2626;--a2:#991b1b;--bg1:#fff5f4;--bg2:#ffdeda;--lembut:#fee2e2;--teks:#450a0a}
 #ly-lapis{--a:#db2777;--a2:#9d174d;--bg1:#fff5f9;--bg2:#ffdcea;--lembut:#fce1ee;--teks:#500724}
 body[data-menu=ulasan]{--a:#7c3aed;--a2:#4c1d95;--bg1:#f7f4ff;--bg2:#e6dcff;--lembut:#e9ddff;--teks:#2e1065}
+body[data-cab="2"][data-menu=laporan]{--a:#475569;--a2:#1e293b;--bg1:#f6f8fa;--bg2:#dde3ec;--lembut:#e2e8f0;--teks:#0f172a}
 body[data-menu],#aj-lapis,#ly-lapis{--navy-800:var(--a2);--navy-900:var(--teks)}
 @media screen{
   html body{background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed}
@@ -4558,5 +4580,59 @@ body[data-menu],#aj-lapis,#ly-lapis{--navy-800:var(--a2);--navy-900:var(--teks)}
   body.lapis-buka #km[data-mode=riwayat]{z-index:2147483000;padding:24px 24px 24px 116px}
 }
 </style>
+<!-- ===== Pop-up pasang aplikasi (sama alurnya dengan app customer) ===== -->
+<style>
+.pasang{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,30,27,.6)}
+.pasang.show{display:flex}
+.pasang>div{width:100%;max-width:340px;max-height:100%;overflow:auto;padding:24px 20px 18px;border-radius:26px;background:#fff;color:#10303a;text-align:center;box-shadow:0 24px 50px #0006}
+.pasang img{width:76px;height:76px;border-radius:20px;object-fit:contain;box-shadow:0 8px 20px #0002}
+.pasang h3{margin:14px 0 8px;font-size:19px}.pasang p{margin:0;font-size:13.5px;line-height:1.55;color:#55707a}
+.pasang ol{margin:14px 0 0;padding-left:20px;text-align:left;font-size:13.5px;line-height:1.55}.pasang li{margin-bottom:6px}
+.pasang .aksi{display:flex;gap:10px;margin-top:18px}
+.pasang button{flex:1;min-height:46px;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:#eef3f2;color:#476769}
+.pasang button.ya{background:#007a63;color:#fff}
+#pasang-kecil{flex:none;width:34px;height:34px;margin-left:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);font-size:16px;cursor:pointer}
+#pasang-kecil[hidden]{display:none}
+@media (max-width:599px){.top .brand small{white-space:nowrap}#pasang-kecil{width:30px;height:30px;margin-left:5px;font-size:14px}.top:has(#pasang-kecil:not([hidden])) #net span{display:none}}
+@media print{.pasang,#pasang-kecil{display:none!important}}
+</style>
+<div class="pasang" id="pasang" role="dialog" aria-modal="true" aria-labelledby="pasang-judul"><div>
+  <img src="ikon.png" alt="">
+  <h3 id="pasang-judul">Pasang Aplikasi Manajer?</h3>
+  <p>Pasang <b>Manajer Sandaga Minisoccer</b> di layar utama HP. Lain kali tinggal tap ikonnya, tidak perlu buka Chrome dan ketik alamat web lagi.</p>
+  <div class="aksi"><button type="button" data-p="nanti">Tidak, Nanti</button><button type="button" class="ya" data-p="pasang">📲 Install</button></div>
+</div></div>
+<div class="pasang" id="pasang-ios" role="dialog" aria-modal="true" aria-labelledby="pasang-ios-judul"><div>
+  <img src="ikon.png" alt="">
+  <h3 id="pasang-ios-judul">Pasang Aplikasi Manajer?</h3>
+  <p>Di iPhone, buka lewat Safari lalu ikuti 3 langkah ini:</p>
+  <ol><li>Tap ikon <b>Share</b> ⬆️ di bagian bawah atau atas layar</li><li>Pilih <b>Add to Home Screen / Tambah ke Layar Utama</b></li><li>Tap <b>Add / Tambah</b> di pojok kanan atas</li></ol>
+  <div class="aksi"><button type="button" class="ya" data-p="tutup">Mengerti</button></div>
+</div></div>
+<script>
+(function(){
+  var KUNCI="mgrPasangDitutup",janji=null;
+  var modal=document.getElementById("pasang"),ios=document.getElementById("pasang-ios");
+  var isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var terpasang=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(terpasang)return;
+  var kecil=document.createElement("button");
+  kecil.type="button";kecil.id="pasang-kecil";kecil.textContent="📲";kecil.title="Install aplikasi";kecil.setAttribute("aria-label","Install aplikasi");kecil.hidden=true;
+  var xls=document.querySelector(".top-xls");if(xls)xls.parentNode.appendChild(kecil);
+  function pernah(){try{return localStorage.getItem(KUNCI)==="1"}catch(_){return false}}
+  function ingat(){try{localStorage.setItem(KUNCI,"1")}catch(_){}}
+  function tutup(){modal.classList.remove("show");ios.classList.remove("show")}
+  /* tunggu sampai layar pilih cabang sudah ditutup */
+  function tampil(el){if(document.getElementById("cab")){setTimeout(function(){tampil(el)},500);return}if(el===modal&&!janji)return;el.classList.add("show")}
+  function otomatis(el){if(!pernah())setTimeout(function(){tampil(el)},900)}
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();janji=e;kecil.hidden=false;otomatis(modal)});
+  addEventListener("appinstalled",function(){janji=null;kecil.hidden=true;tutup();ingat()});
+  if(isIos){kecil.hidden=false;otomatis(ios)}
+  function pasang(){if(!janji)return;var e=janji;janji=null;kecil.hidden=true;e.prompt()}
+  kecil.onclick=function(){if(isIos)ios.classList.add("show");else pasang()};
+  [modal,ios].forEach(function(m){m.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;tutup();ingat();if(b.dataset.p==="pasang")pasang()})});
+})();
+</script>
 </body>
 </html>
