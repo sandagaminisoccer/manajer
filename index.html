@@ -2019,11 +2019,23 @@ const db1=getDatabase(initializeApp(CFG1,"banding1")),db2=getDatabase(initialize
 (function(){
   function pilih(){
     const o=document.createElement("div");o.id="cab";
-    o.style.cssText="position:fixed;inset:0;z-index:2147483500;display:grid;place-content:center;gap:12px;padding:24px;background:#f6f1e7;color:#0f292a;text-align:center";
-    o.innerHTML='<h2 style="margin:0">Manajer cabang mana?</h2>'+["1","2"].map(n=>`<button type="button" data-c="${n}" style="font:inherit;font-weight:800;font-size:18px;min-width:240px;padding:18px;border:0;border-radius:18px;color:#fff;background:${n==="1"?"#17616b":"#a85d12"}">Miniso ${n}</button>`).join("")+(CAB?'<button type="button" data-c="" style="font:inherit;padding:10px;border:0;background:none;color:inherit">Batal</button>':"");
-    o.onclick=e=>{const k=e.target.closest("button");if(!k)return;const n=k.dataset.c;
-      if(!n||n===CAB){o.remove();return}
-      try{localStorage.setItem("sm_cabang",n);location.reload()}catch(_){alert("Pilihan cabang tidak bisa disimpan di HP ini.")}};
+    o.innerHTML=`<style>
+#cab{position:fixed;inset:0;z-index:2147483500;overflow:auto;display:flex;background:linear-gradient(160deg,#0a7a63,#06473f 60%,#042f2c);padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px))}
+#cab .isi{width:100%;max-width:360px;margin:auto;display:grid;gap:14px;text-align:center;color:#fff}
+#cab img{width:104px;height:104px;object-fit:contain;justify-self:center;padding:10px;border-radius:30px;background:#fff;box-shadow:0 16px 36px #0005}
+#cab h2{margin:8px 0 0;font-size:24px}#cab p{margin:0 0 10px;font-size:14px;color:#c4e5dc}
+#cab button{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-radius:22px;background:#fffdf8;color:#0f292a;font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 26px #0004}
+#cab button:active{transform:scale(.98)}
+#cab b.no{flex:0 0 54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#007a5e;color:#fff;font-size:24px}
+#cab button+button b.no{background:#a85d12}
+#cab span{flex:1;min-width:0}#cab strong{display:block;font-size:18px}#cab small{display:block;margin-top:2px;font-size:12px;color:#64817d}
+#cab em{font-style:normal;font-size:24px;color:#9bb5b0}
+</style><div class="isi"><img src="logo.png" alt="Logo Sandaga Minisoccer"><h2>Selamat datang, Manajer</h2><p>Pilih cabang yang kamu kelola</p>`+
+      [["1","Jln. Singakarsa - Pandai Muka"],["2","Jl. Alfalah, Kandangan"]].map(([n,al])=>`<button type="button" data-c="${n}"><b class="no">${n}</b><span><strong>Miniso ${n}</strong><small>${al}</small></span><em aria-hidden="true">›</em></button>`).join("")+
+      `<p style="margin:8px 0 0;font-size:12px">Bisa diganti kapan saja di halaman Laporan</p></div>`;
+    o.onclick=e=>{const k=e.target.closest("button");if(!k)return;
+      try{localStorage.setItem("sm_cabang",k.dataset.c)}catch(_){alert("Pilihan cabang tidak bisa disimpan di HP ini.");return}
+      if(k.dataset.c===(CAB||"1")){CAB=k.dataset.c;o.remove()}else location.reload()};
     document.body.append(o);
   }
   const v=document.getElementById("view-laporan");
@@ -3356,7 +3368,7 @@ async function exportExcel(){
 
     /* 7. Pajak: hitungan PBJT Jasa Kesenian dan Hiburan (Kab. Hulu Sungai Selatan), semua pakai rumus Excel. Objek pajak = sewa lapangan (lapangan, DP, pelunasan member) */
     const TARIF=0.1;   /* Perda Kab. HSS No. 9 Tahun 2023 Pasal 28: 10% */
-    const NPWP="";   /* isi nomor NPWP di sini supaya tampil otomatis di sheet Lap Pajak Real */
+    const NPWP=CAB==="2"?"20.445.689.1-733.000":"";   /* isi nomor NPWP di sini supaya tampil otomatis di sheet Lap Pajak Real */
     const iNum=st({fill:"FFF3C4",c:"1D5099",b:1,bd:1,fmt:"#,##0"}),iPct=st({fill:"FFF3C4",c:"1D5099",b:1,bd:1,fmt:"0.0%",h:"center"}),iTxt=st({fill:"FFF3C4",c:"1D5099",b:1,bd:1,h:"center"});
     const pNote=st({i:1,c:MUT,indent:1}),pBold=st({bd:1,fmt:"#,##0",b:1}),pTax=st({bd:1,fmt:"#,##0",b:1,c:RED,fill:RED_SF});
     const nvH=(a,b,c)=>[{v:a,s:hNl},{v:b,s:hN},{v:c||"",s:hNl},{v:"",s:hNl},{v:"",s:hNl},{v:"",s:hNl}];
@@ -3456,8 +3468,8 @@ async function exportExcel(){
     const dayBg="EEF3FA",lpDd=st({bd:1,fmt:"dd/mm/yyyy",h:"center",b:1,fill:dayBg}),lpDl=st({bd:1,b:1,indent:1,fill:dayBg}),lpDn=st({bd:1,fmt:"#,##0",b:1,fill:dayBg}),lpDe=st({bd:1,fill:dayBg});
     const lpHl=st({bd:1,indent:3}),lpHn=st({bd:1,fmt:"#,##0"}),lpHe=st({bd:1}),lpNo=st({bd:1,i:1,b:1,c:RED,indent:1,fill:RED_SF}),lpNoD=st({bd:1,fmt:"dd/mm/yyyy",h:"center",fill:RED_SF});
     const lp=[...banner(6,"LAPORAN KEUANGAN SANDAGA MINISOCCER "+(CAB==="2"?"2":"1")),
-      [{v:"Alamat",s:lpLbl},{v:CAB==="2"?"":"Jln. Singakarsa - Pandai Muka",s:lpIn}],
-      [{v:"Owner",s:lpLbl},{v:CAB==="2"?"":"Putri Noor Sandaga",s:lpIn}],
+      [{v:"Alamat",s:lpLbl},{v:CAB==="2"?"Jl. Alfalah, Kota Kandangan, Kab. HSS":"Jln. Singakarsa - Pandai Muka",s:lpIn}],
+      [{v:"Owner",s:lpLbl},{v:CAB==="2"?"SZA SZA AL ZAHWA NOOR":"Putri Noor Sandaga",s:lpIn}],
       [{v:"No NPWP",s:lpLbl},{v:NPWP,s:lpIn}],
       [{v:"Tarif pajak",s:lpLbl},{f:"Pajak!B6",v:TARIF,s:iPct}],
       [],
@@ -3510,8 +3522,8 @@ async function exportExcel(){
     /* 9b. Lap Pajak Rekayasa (dulu 150rb): laporan pajak versi harga tetap Rp150.000 per tim, maksimal 2 tim per hari (tim ke-3 dst di hari yang sama tidak dihitung). Harga tetap FLAT_HARGA */
     const FLAT_HARGA=150000,FLAT_MAXTIM=2;
         const lq=[...banner(6,"LAPORAN KEUANGAN SANDAGA MINISOCCER "+(CAB==="2"?"2":"1")),
-      [{v:"Alamat",s:lpLbl},{v:CAB==="2"?"":"Jln. Singakarsa - Pandai Muka",s:lpIn}],
-      [{v:"Owner",s:lpLbl},{v:CAB==="2"?"":"Putri Noor Sandaga",s:lpIn}],
+      [{v:"Alamat",s:lpLbl},{v:CAB==="2"?"Jl. Alfalah, Kota Kandangan, Kab. HSS":"Jln. Singakarsa - Pandai Muka",s:lpIn}],
+      [{v:"Owner",s:lpLbl},{v:CAB==="2"?"SZA SZA AL ZAHWA NOOR":"Putri Noor Sandaga",s:lpIn}],
       [{v:"No NPWP",s:lpLbl},{v:NPWP,s:lpIn}],
       [{v:"Tarif pajak",s:lpLbl},{f:"Pajak!B6",v:TARIF,s:iPct}],
       [],
@@ -3554,7 +3566,7 @@ async function exportExcel(){
     const sigRow={},sigW={};
     function bukuSheet(isBank){
       const ttl=isBank?"BUKU BANK (QRIS / TRANSFER)":"BUKU KAS (TUNAI)",pre=isBank?"BB":"BK";
-      const rows=[...banner(7,ttl),[{v:"Alamat: Jln. Singakarsa - Pandai Muka   ·   Owner: Putri Noor Sandaga",s:lpHint}],[],
+      const rows=[...banner(7,ttl),[{v:CAB==="2"?"Alamat: Jl. Alfalah, Kota Kandangan, Kab. HSS   ·   Owner: SZA SZA AL ZAHWA NOOR":"Alamat: Jln. Singakarsa - Pandai Muka   ·   Owner: Putri Noor Sandaga",s:lpHint}],[],
         [{v:"No",s:hN},{v:"Tanggal",s:hN},{v:"No. Bukti",s:hN},{v:"Uraian",s:hNl},{v:"Debit (Penerimaan)",s:hIn},{v:"Kredit (Pengeluaran)",s:hOut},{v:"Saldo",s:hN}]];
       const ent=[];
       for(const d of dates){
@@ -3592,9 +3604,9 @@ async function exportExcel(){
       rows.push([{v:"",s:0},{v:"",s:0},{v:"",s:0},{v:"Saldo awal (sel kuning) diisi saldo akhir periode sebelumnya.",s:lpHint}]);
       rows.push([]);
       rows.push([{v:"",s:0},{v:"",s:0},{v:"",s:0},{v:"Dibuat oleh,",s:bkCtr},{v:"",s:0},{v:"Mengetahui,",s:bkCtr}]);
-      sigRow[isBank?2:1]=rows.length;   /* baris (indeks 0) tempat tanda tangan, tepat di bawah "Dibuat oleh," */
+      if(CAB!=="2")sigRow[isBank?2:1]=rows.length;   /* baris (indeks 0) tempat tanda tangan, tepat di bawah "Dibuat oleh," */
       for(let i=0;i<3;i++){rows.push([]);ht[rows.length-1]=24}
-      rows.push([{v:"",s:0},{v:"",s:0},{v:"",s:0},{v:"Ahmad Zikrianor",s:bkCtrB},{v:"",s:0},{v:"Putri Noor Sandaga",s:bkCtrB}]);
+      rows.push([{v:"",s:0},{v:"",s:0},{v:"",s:0},{v:CAB==="2"?"YUYUN MARDIATI":"Ahmad Zikrianor",s:bkCtrB},{v:"",s:0},{v:CAB==="2"?"SZA SZA AL ZAHWA NOOR":"Putri Noor Sandaga",s:bkCtrB}]);
       rows.push([{v:"",s:0},{v:"",s:0},{v:"",s:0},{v:"Manajer",s:bkCtr},{v:"",s:0},{v:"Owner",s:bkCtr}]);
       const bo={widths:[6,13,12,58,22,22,20],tight:[3],ht,freeze:6,land:true,drawing:true};
       sigW[isBank?2:1]=fitWidths(rows,bo)[3];
@@ -3650,7 +3662,7 @@ async function exportExcel(){
     });
     charts.forEach((c,i)=>files.push([`xl/charts/chart${i+1}.xml`,c.xml]));
     if(logo)files.push(["xl/media/logo.png",logo.bytes]);
-    files.push(["xl/media/ttd_manajer.png",ttdBytes()]);
+    if(CAB!=="2")files.push(["xl/media/ttd_manajer.png",ttdBytes()]);
     const blob=zipStore(files),a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
     a.download="Laporan Sandaga - "+label.replace(/[\\/:*?"<>|,]/g,"").replace(/\s+/g," ").trim()+".xlsx";
