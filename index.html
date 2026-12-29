@@ -2281,7 +2281,7 @@ function renderLaporan(){
   }
   h+=trendCardHtml()+donutHtml(P);
   const setor=Object.values(D).reduce((a,x)=>a+(x.setor||0),0);
-  if(setor)h+=`<div class="card wide"><h2>Setoran admin ke manajer</h2><div class="brow"><div class="bl">Tidak dihitung sebagai pemasukan</div><div class="bv">${rp(setor)}</div></div></div>`;
+  if(setor)h+=`<div class="card wide"><h2>Setoran dari admin</h2><div class="brow"><div class="bl">Tidak dihitung sebagai pemasukan</div><div class="bv">${rp(setor)}</div></div></div>`;
   /* rincian pemasukan */
   const pct=v=>P.masuk>0&&v>0?Math.round(v/P.masuk*100)+"%":"";
   const rows=[["Uang lapangan",P.lap,"#1d5099"],["DP booking",P.dp,"#2cc4ea"],["Pelunasan member",P.mem,"#7a5cd1"],["Penjualan minuman",P.min,"#e8ae2a"],["Pemasukan manajer",P.mgr,"#0e8a5f"]];
@@ -2677,11 +2677,11 @@ function renderCatatan(){
   const tset=list.filter(isSet).reduce((s,e)=>s+Number(e.jumlah||0),0);
   const tin=list.filter(e=>e.type==="pemasukan"&&!isSet(e)).reduce((s,e)=>s+Number(e.jumlah||0),0);
   const tout=list.filter(e=>e.type==="pengeluaran").reduce((s,e)=>s+Number(e.jumlah||0),0);
-  let h=`<p class="sum-line">Masuk <b style="color:var(--in)">${rp(tin)}</b> · Keluar <b style="color:var(--out)">${rp(tout)}</b>${tset?` · Setoran admin <b>${rp(tset)}</b>`:""}</p>`;
+  let h=`<p class="sum-line">Masuk <b style="color:var(--in)">${rp(tin)}</b> · Keluar <b style="color:var(--out)">${rp(tout)}</b>${tset?` · Setoran dari admin <b>${rp(tset)}</b>`:""}</p>`;
   if(!list.length)h+=`<div class="card"><div class="empty"><b>Belum ada catatan</b>Pemasukan atau pengeluaran yang kamu catat sendiri akan muncul di sini dan masuk ke laporan.</div></div>`;
   for(const e of list){
     const isIn=e.type==="pemasukan";
-    h+=`<div class="note ${isIn?"in":"out"}"><div><b>${esc(e.ket)}</b><small>${dShort(e.tgl)} · ${esc(e.kategori||"Lain-lain")} · ${esc(e.metode||"Cash")}${e.type==="pengeluaran"&&e.sumberDana?" · dana: "+esc(e.sumberDana):""}</small></div><div><div class="amt">${isIn?"+":"−"}${rp(e.jumlah)}</div><div class="btns"><button class="ib" data-act="edit" data-t="${e.type}" data-k="${e.key}" aria-label="Ubah catatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 3.5a2.1 2.1 0 0 1 3 3L7.5 18.9 3 20l1.1-4.5z"/></svg></button><button class="ib d" data-act="del" data-t="${e.type}" data-k="${e.key}" aria-label="Hapus catatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div>`;
+    h+=`<div class="note ${isIn?"in":"out"}"><div><b>${esc(e.ket)}</b><small>${dShort(e.tgl)} · ${esc(e.kategori==="Setoran admin"?"Setoran dari admin":e.kategori||"Lain-lain")} · ${esc(e.metode||"Cash")}${e.type==="pengeluaran"&&e.sumberDana?" · dana: "+esc(e.sumberDana):""}</small></div><div><div class="amt">${isIn?"+":"−"}${rp(e.jumlah)}</div><div class="btns"><button class="ib" data-act="edit" data-t="${e.type}" data-k="${e.key}" aria-label="Ubah catatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 3.5a2.1 2.1 0 0 1 3 3L7.5 18.9 3 20l1.1-4.5z"/></svg></button><button class="ib d" data-act="del" data-t="${e.type}" data-k="${e.key}" aria-label="Hapus catatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div>`;
   }
   $("#catBody").innerHTML=h;
 }
@@ -2731,11 +2731,14 @@ function setType(t){
   F.type=t;
   $("#fSdWrap").hidden=t!=="pengeluaran";
   $$("#typeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
-  $("#fKat").innerHTML=CATS[t].map(c=>`<option>${esc(c)}</option>`).join("");
+  $("#fKat").innerHTML=CATS[t].map(c=>`<option value="${esc(c)}">${esc(c==="Setoran admin"?"Setoran dari admin":c)}</option>`).join("");
   $("#fSave").className="save"+(t==="pengeluaran"?" out":"");
+  setContoh();
   $("#fSave").textContent=(F.key?"Simpan perubahan":"Simpan "+t);
   $("#sheetTitle").textContent=(F.key?"Ubah ":"Catat ")+t;
 }
+function setContoh(){$("#fKet").placeholder="Contoh: "+(F.type==="pengeluaran"?"bayar listrik":$("#fKat").value==="Setoran admin"?"setoran dari admin":"sponsor turnamen")}
+$("#fKat").addEventListener("change",setContoh);
 function setMet(m){F.met=m;$$("#fMet button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===m))}
 function setSd(v){F.sd=v;$$("#fSd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))}
 function openSheet(type,key){
@@ -2750,6 +2753,7 @@ function openSheet(type,key){
   $("#fTgl").value=e?e.tgl:defDate;
   const kat=e&&e.kategori;if(kat&&!CATS[type].includes(kat))$("#fKat").insertAdjacentHTML("afterbegin",`<option>${esc(kat)}</option>`);
   $("#fKat").value=kat||CATS[type][CATS[type].length-1];
+  setContoh();
   setMet(e&&e.metode||"Cash");
   setSd(e?e.sumberDana||"":"Pemasukan admin");
   $("#fSave").disabled=false;
@@ -2772,7 +2776,7 @@ form.addEventListener("submit",async ev=>{
     if(F.key)r=await withTimeout(update(ref(db,`manajer/${F.type}/${F.key}`),{...data,diubah:Date.now()}),6000);
     else r=await withTimeout(push(ref(db,`manajer/${F.type}`),{...data,timestamp:Date.now(),dibuatOleh:"manajer"}),6000);
     closeSheet();
-    toast(r==="ok"?`${data.kategori==="Setoran admin"&&F.type==="pemasukan"?"Setoran admin":F.type==="pemasukan"?"Pemasukan":"Pengeluaran"} ${rp(jml)} tersimpan`:"Tersimpan di perangkat, akan terkirim saat tersambung. Jangan tutup aplikasi dulu.");
+    toast(r==="ok"?`${data.kategori==="Setoran admin"&&F.type==="pemasukan"?"Setoran dari admin":F.type==="pemasukan"?"Pemasukan":"Pengeluaran"} ${rp(jml)} tersimpan`:"Tersimpan di perangkat, akan terkirim saat tersambung. Jangan tutup aplikasi dulu.");
   }catch(e){
     console.error(e);F.saving=false;$("#fSave").disabled=false;setType(F.type);
     const p=$("#fErr");p.textContent="Gagal menyimpan: "+(e&&e.message||"coba lagi");p.hidden=false;
