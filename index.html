@@ -3657,7 +3657,7 @@ async function exportExcel(){
       ["Pajak",sheetXml(pjk,{merges:["C5:F5","C6:F6","C7:F7",`C${simR}:F${simR}`,`C${simR+1}:F${simR+1}`],widths:[44,18,20,20,22,22],ht:pjkHt,freeze:3,dv:pjkDv,land:true,drawing:!!logo})],
       ["Pajak Harian",sheetXml(pdRows,{widths:[14,12,19,17,21,21,20],ht:pdHt,freeze:4,filter:`A4:G${pdLast}`,land:true,drawing:!!logo})],
       ["Lap Pajak Real",sheetXml(lp,lpOpt)],
-      ...(CAB==="2"?[]:[["Lap Pajak Rekayasa",sheetXml(lq,lqOpt)]])
+      ["Lap Pajak Rekayasa",sheetXml(lq,lqOpt)]
     ];
     const hasDr=[true,true,true,!!logo,!!logo,!!logo,!!logo,!!logo,!!logo,!!logo,!!logo,!!logo];
     const files=[
