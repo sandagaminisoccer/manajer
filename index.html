@@ -1758,6 +1758,7 @@ function pindahCabang(c){
         <button type="button" data-act="sd" data-v="Pemasukan admin">Uang admin</button>
         <button type="button" data-act="sd" data-v="Pemasukan manajer">Uang manajer</button>
         <button type="button" data-act="sd" data-v="Uang pribadi">Uang pribadi</button>
+        <button type="button" data-act="sd" data-v="Transfer dari owner" style="grid-column:1/-1">Transfer dari owner</button>
       </div>
     </div>
     <div class="fld" id="fMetWrap"><span>Dibayar lewat</span>
@@ -2798,6 +2799,7 @@ function renderSetor(){
   for(const e of myEntries()){
     const tf=(e.metode||"Cash")!=="Cash",stb=e.type==="pemasukan"&&e.kategori==="Setor ke bank";
     if(!stb&&!tf)continue;
+    if(e.type==="pengeluaran"&&e.sumberDana==="Transfer dari owner")continue;
     const n=(stb||e.type==="pengeluaran"?-1:1)*Number(e.jumlah||0);sisa+=n;
     list.push({...e,n,label:stb?"Transfer ke owner":e.kategori==="Setoran admin"?"Setoran dari admin":e.kategori||"Lain-lain"});
   }
@@ -2843,6 +2845,7 @@ function setContoh(){$("#fKet").placeholder="Contoh: "+(F.type==="pengeluaran"?"
 $("#fKat").addEventListener("change",setContoh);
 function setMet(m){F.met=m;$$("#fMet button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===m))}
 function setSd(v){F.sd=v;$$("#fSd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))}
+const DARI_OWNER="Transfer dari owner";
 function openSheet(type,key){
   F.key=key||null;F.saving=false;$("#fErr").hidden=true;
   let e=null;
@@ -2946,7 +2949,7 @@ document.addEventListener("click",e=>{
   else if(a==="del")askDelete(el.dataset.t,el.dataset.k);
   else if(a==="type"){setType(el.dataset.t);$("#fKat").value=CATS[el.dataset.t][CATS[el.dataset.t].length-1]}
   else if(a==="met")setMet(el.dataset.v);
-  else if(a==="sd")setSd(el.dataset.v);
+  else if(a==="sd"){setSd(el.dataset.v);if(el.dataset.v===DARI_OWNER)setMet("Transfer")}
   else if(a==="close")closeSheet();
   else if(a==="dlgNo"){$("#dlg").hidden=true;pendingDel=null}
   else if(a==="dlgYes")doDelete();
@@ -3728,7 +3731,8 @@ async function exportExcel(){
         for(const l of x.outL){
           const bank=l.tag==="Manajer"&&(l.met||"Cash")!=="Cash";
           if(!(l.amt>0))continue;
-          if(isMgr?!(l.tag==="Manajer"&&(l.met||"Cash")!=="Cash"):(bank!==isBank||(M2&&bank)))continue;
+          const own=l.sumber==="Transfer dari owner";
+          if(isMgr?!(l.tag==="Manajer"&&(l.met||"Cash")!=="Cash"&&!own):(bank!==isBank||(M2&&bank&&!own)))continue;
           ent.push({d,k:"k",u:l.tag+" · "+l.title+(l.sub?" · "+l.sub:""),a:l.amt});
         }
         for(const l of x.stbL||[])if(l.amt>0){
