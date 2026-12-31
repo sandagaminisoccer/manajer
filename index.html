@@ -34,7 +34,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>MANAJER SANDAGA MINISOCCER</title>
-<meta name="theme-color" content="#17616b" media="(max-width:599px)"/>
+<meta name="theme-color" content="#12775c" media="(max-width:599px)"/>
 <meta name="theme-color" content="#fff4e4" media="(min-width:600px)"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" type="image/png" href="ikon-192.png"/>
@@ -42,7 +42,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Manajer"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://miniso1-default-rtdb.firebaseio.com" crossorigin/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -3844,6 +3844,23 @@ css.textContent+=`
 #aj-lapis details>.r,#aj-lapis details>p{margin:6px 0 0 10px}
 #aj-lapis details>p{font-size:13px;color:#64748b}`;
 document.head.appendChild(css);
+/* Promo tim lama dibedakan dari kiriman shift: judul bagian + warna ungu */
+css.textContent+=`
+#aj-lapis .bagian{grid-column:1/-1;margin:14px 4px 0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+html body #aj-lapis details.lama{grid-column:1/-1}
+html body #aj-lapis details.lama>summary{background:#f3e8ff;border:1.5px dashed #a855f7;border-left:5px solid #7e22ce;color:#3b0764}
+html body #aj-lapis details.lama>summary small{color:#6b21a8}
+html body #aj-lapis details.lama>summary>span+span{background:#7e22ce;color:#fff}
+html body #aj-lapis details.lama>.r{border-left-color:#7e22ce}
+#aj-lapis .r b{flex:none;padding:4px 10px;border-radius:99px;font-size:11.5px;background:#fef3c7;color:#92400e}
+#aj-lapis .r b.sudah{background:#dcfce7;color:#166534}
+#aj-lapis .r b.lewat{background:#e2e8f0;color:#475569}
+/* daftar tim dalam satu shift: menyatu dengan kartu shift-nya */
+html body #aj-lapis details:not(.lama)[open]{background:#fff;border-radius:18px;border-left:5px solid var(--a,#dc2626);box-shadow:0 6px 16px rgba(15,23,42,.08);overflow:hidden}
+html body #aj-lapis details:not(.lama)[open]>summary{border:0;border-radius:0;box-shadow:none}
+html body #aj-lapis details:not(.lama)>.r{margin:0 14px;padding:10px 0;border:0;border-top:1px solid #f1e4e4;border-radius:0;box-shadow:none;background:none}
+html body #aj-lapis details:not(.lama)>.r a{display:grid;place-items:center;flex:0 0 38px;height:38px;padding:0;border-radius:50%}
+html body #aj-lapis details:not(.lama)>p{margin:0 14px;padding:12px 0;border-top:1px solid #f1e4e4}`;
 const el=(t,teks,kelas)=>{const e=document.createElement(t);if(teks)e.textContent=teks;if(kelas)e.className=kelas;return e};
 const buka=el("button");buka.id="aj-buka";buka.type="button";buka.append(el("span","Ajak Main"),el("span","Lihat ›"));
 document.getElementById("view-tim").prepend(buka);
@@ -3880,12 +3897,39 @@ onValue(ref(db,"adminJaga"),s=>{jaga=s.val()||{};gambarAj()},()=>{});
 onValue(ref(db,"adminJagaDefault"),s=>{jagaPola=s.val()||{};gambarAj()},()=>{});
 buka.onclick=()=>{gambarAj();lapis.hidden=false};tutup.onclick=()=>lapis.hidden=true;
 list.textContent="Memuat...";
+let tlBooking=null;
+onValue(ref(db,"booking"),s=>{tlBooking=s.val()||{};gambarAj()},()=>{});
+/* Laporan promo tim lama (Comeback 2027) */
+function tlLaporan(data){
+  const norm=v=>{let d=String(v||"").replace(/\D/g,"");if(d[0]==="0")d="62"+d.slice(1);else if(d[0]==="8")d="62"+d;return d};
+  const kn=v=>String(v||"").replace(/\(.*$/,"").trim().replace(/\s+/g," ").toLowerCase();
+  const tg=k=>new Date(k+"T12:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+  const status=([no,x])=>{
+    if(!tlBooking)return"Memuat";
+    const batas=x.batas||ymd(new Date(x.tgl+14*864e5)),dari=ymd(new Date(x.tgl));
+    const ada=Object.values(tlBooking).some(b=>b&&!b.batal&&!b.cancel&&!b.dibatalkan&&(norm(b.wa||b.noHp)===no||(x.nama&&kn(b.nama)===kn(x.nama)))&&String(b.tgl).slice(0,10)>=dari&&String(b.tgl).slice(0,10)<=batas);
+    return ada?"Sudah booking":ymd(new Date())>batas?"Kedaluwarsa":"Belum booking";
+  };
+  const semua=data.map(x=>[x,status(x)]),jml=t=>semua.filter(y=>y[1]===t).length;
+  const kotak=el("details","","lama"),h=el("summary","");
+  const judul=el("span","Promo tim lama");judul.append(el("small",data.length?jml("Sudah booking")+" booking, "+jml("Belum booking")+" belum, "+jml("Kedaluwarsa")+" kedaluwarsa":"Belum ada yang di-chat"));
+  h.append(judul,el("span",data.length+" tim"));kotak.append(h);list.append(el("div","Promo khusus","bagian"),kotak,el("div","Kiriman per shift","bagian"));
+  kotak.open=terbuka.has("lama");kotak.ontoggle=()=>kotak.open?terbuka.add("lama"):terbuka.delete("lama");
+  if(!data.length)kotak.append(el("p","Belum ada tim lama yang di-chat."));
+  const per={};semua.forEach(y=>{const v=y[0][1],g=v.shiftTgl+"|"+v.shift+"|"+v.admin;(per[g]=per[g]||[]).push(y)});
+  Object.entries(per).forEach(([g,isi])=>{
+    const[t,sh,adm]=g.split("|");
+    kotak.append(el("p",tg(t)+" · "+sh+" · "+adm+" · "+isi.length+" tim"));
+    isi.forEach(([[no,x],st])=>{const r=el("div","","r"),n=el("span",x.nama||no);n.append(el("small","Berlaku s.d. "+tg(x.batas||ymd(new Date(x.tgl+14*864e5)))));r.append(n,el("b",st,st==="Sudah booking"?"sudah":st==="Kedaluwarsa"?"lewat":""));kotak.append(r)});
+  });
+}
 onValue(ref(db,"ajakMain"),snap=>{gambarAj=()=>{
-  const data=Object.entries(snap.val()||{}),grup={};
+  const semuaData=Object.entries(snap.val()||{}),data=semuaData.filter(x=>x[1].jenis!=="lama"),grup={};
   data.sort((a,b)=>b[1].tgl-a[1].tgl).forEach(x=>{const v=x[1],g=v.shiftTgl?v.shiftTgl+"|"+v.shift+"|"+v.admin:"";(grup[g]=grup[g]||[]).push(x)});
   list.textContent="";
   semuaJml.textContent=data.length;
   hariIni.textContent=data.filter(x=>new Date(x[1].tgl).toDateString()===new Date().toDateString()).length;
+  tlLaporan(semuaData.filter(x=>x[1].jenis==="lama").sort((a,b)=>b[1].tgl-a[1].tgl));
   /* shift hari ini selalu tampil, walaupun belum ada kiriman */
   const hari=hariShift();
   ["pagi","malam"].forEach(sh=>{
@@ -4658,5 +4702,159 @@ body[data-menu],#aj-lapis,#ly-lapis{--navy-800:var(--a2);--navy-900:var(--teks)}
     var b=e.target.closest("button");if(!b)return;tutup();ingat();if(b.dataset.p==="pasang")pasang()})});
 })();
 </script>
+<style id="tampil-ringkas">
+#cab-pil{display:none}
+@media screen and (max-width:599px){
+  body[data-menu=laporan] .pagehead,#net,#cab-bar>[role=group],#cab-bar>#siap:not(:has(button)){display:none!important}
+  html body{background:#f4f6f9}
+  html body .app{padding-top:0;padding-left:16px;padding-right:16px}
+  html body .top{position:relative;top:0;border-radius:0;box-shadow:none;background:var(--a)}
+  html body .top-in{flex-wrap:wrap;row-gap:10px;justify-content:flex-end}
+  #cab-pil{display:flex;align-items:center;gap:2px;order:1;padding:2px 2px 2px 12px;border:1px solid #ffffff40;border-radius:999px;background:#ffffff26;color:#fff;font-size:13px}
+  #cab-pil span{margin-right:4px}
+  #cab-pil button{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:#fff;font:inherit;font-weight:800}
+  #cab-pil button[aria-pressed=true]{background:#fff;color:var(--a2)}
+  html body .top .top-xls{order:2;margin-left:4px}
+  html body .top .brand{order:0;margin-right:auto;gap:10px}
+  html body[data-menu=laporan] .top .brand{order:3;width:100%;padding:6px 0 8px}
+  html body[data-menu=laporan] .top .brand img{width:56px;height:56px}
+  html body[data-menu=laporan] .brand h1{font-size:24px}
+  html body:not([data-menu=laporan]) .brand>div{display:none}
+  html body .brand small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#4ade80}
+  html body:has(#net.off) .brand small::before{background:#fbbf24}
+  html body .pagehead{display:block;margin:0 -16px;padding:4px 20px 16px;background:linear-gradient(var(--a),var(--a2))}
+  html body .pagehead h2{color:#fff;font-size:24px}
+  html body .pagehead p{color:#ffffffd9}
+  html body #tim-pintas,html body .bd-baris{margin:0 -16px 14px;padding:0 20px 18px;background:var(--a2)}
+  html body #tim-pintas>button{background:#ffffff24;border:1px solid #ffffff40;border-radius:12px;box-shadow:none}
+  html body #tim-pintas>button i{background:none!important;box-shadow:none}
+  html body .bd-baris #bd-buka{width:100%;min-height:44px;background:#fff3e0;border:0;border-radius:12px;color:var(--teks)}
+  html body[data-menu=laporan] .app{padding-top:14px}
+  html body .seg{background:#e6e9ee;border-radius:12px;box-shadow:none}
+  html body .seg button{border-radius:9px;box-shadow:none}
+  html body .card,html body .nav,html body .range,html body #view-ulasan .ul-item,html body #view-ulasan .ul-empty{border:1px solid #e3e7ed!important;border-radius:14px;background:#fff;box-shadow:0 3px 10px -5px #0f172a2b}
+  html body .nav>button{color:#475569}
+  html body .hero,html body .hwrap>.hero,html body .hero.neg{padding:16px;border:1px solid #e3e7ed;border-radius:14px;background:#fff;color:#0f172a;box-shadow:0 3px 10px -5px #0f172a2b}
+  html body .hero .pitch{display:none}
+  html body .hero-top{justify-content:space-between}
+  html body .hero .hero-period{color:#0f172a}
+  html body .hero .state{background:#e7edf3;color:#334155}
+  html body .hero .state.pos{background:#dcf5e7;color:#08713f}
+  html body .hero .state.neg{background:#fde4e4;color:#b91c1c}
+  html body .hero .sal{text-align:left;justify-content:flex-start}
+  html body .hero .sal b,html body .hero .sal sup{color:#0f172a;font-size:30px;vertical-align:baseline;top:0}
+  html body .hero .sal sup{margin-right:7px}
+  html body .hero .hs{background:#f7f8fa;border:1px solid #e3e7ed;border-radius:10px}
+  html body .hero .hs small,html body .hero .hs label{color:#64748b}
+  html body .hero .hs b{color:#0f172a!important}
+  html body .hero .sal{text-align:left!important;width:100%;margin-left:0}
+  html body .hero .sal b{display:block;text-align:left}
+  html body #view-ulasan #ulSum{margin-top:14px}
+  html body #view-ulasan #ulFilters{margin-top:14px!important}
+  html body #view-catatan .act.in{border-top:5px solid #1f9d64}
+  html body #view-catatan .act.out{border-top:5px solid #dc3b45}
+  html body .slot,html body .mrow{border-radius:14px}
+  html body .filters button{border-radius:999px;box-shadow:none;border:1px solid #dbe0e7}
+  html body #timBody>p,html body #catBody>p{padding:11px;border:1px solid var(--bg2);border-radius:12px;background:var(--bg1);text-align:center}
+  html body .tabs{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:0!important;border-top:1px solid #e3e7ed;background:#fff!important;box-shadow:none!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+  html body .tabs .tab[aria-selected=true]{background:none!important;color:var(--a)!important;border-radius:0;box-shadow:inset 0 3px 0 var(--a)!important}
+  html body .tabs .tab[aria-selected=true] svg{color:var(--a)!important}
+  html body .tabs .fab{background:#667085;box-shadow:none;border:0}
+  /* versi 3: header ringkas, judul di latar terang */
+  html body{background:var(--bg1)}
+  html body .top{background:linear-gradient(135deg,var(--a),var(--a2))}
+  html body .top-in{flex-wrap:nowrap}
+  html body .top .brand,html body[data-menu=laporan] .top .brand{order:0;width:auto;padding:0;margin-right:auto;gap:8px}
+  html body .top .brand img,html body[data-menu=laporan] .top .brand img{width:38px;height:38px}
+  html body .brand>div,html body:not([data-menu=laporan]) .brand>div{display:block}
+  html body .brand h1,html body[data-menu=laporan] .brand h1{font-size:17px}
+  html body .brand h1::after{content:"";display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:#4ade80}
+  html body:has(#net.off) .brand h1::after{background:#fbbf24}
+  html body .brand small::before{display:none}
+  html body .brand small{font-size:11px}
+  #cab-pil{padding-left:8px;font-size:12px}
+  html body[data-menu=catatan] .brand small,html body[data-menu=ulasan] .brand small{display:none}
+  html body:not([data-menu=laporan]) #cab-pil,html body:not([data-menu=laporan]) .top .top-xls{display:none}
+  html body .pagehead,html body[data-menu=laporan] .pagehead{display:block!important;margin:0;padding:18px 2px 14px;background:none}
+  html body[data-menu=laporan] .app{padding-top:0}
+  html body .pagehead h2{color:#0f172a}
+  html body .pagehead p{color:#64748b}
+  html body #tim-pintas,html body .bd-baris{margin:0 0 14px;padding:0;background:none}
+  html body #tim-pintas>button{background:#fff;border:1px solid var(--bg2)}
+  html body #tim-pintas>button i,html body #tim-pintas>button i svg{color:var(--a)!important}
+  html body .bd-baris #bd-buka{background:#fff;border:1px solid var(--bg2);color:#0f172a}
+  html body #view-catatan .act.in{border:1px solid #86cfa8;background:#e3f6ec}
+  html body #view-catatan .act.out{border:1px solid #f1a5a5;background:#fdeaea}
+  html body .hero .hs.in{background:#e8f7ef;border-color:#bfe6d1}
+  html body .hero .hs.out{background:#fdeeee;border-color:#f5caca}
+  html body .hero .hs.in b,html body .hero .hs.in label{color:#0f7a55!important}
+  html body .hero .hs.out b,html body .hero .hs.out label{color:#c62631!important}
+  html body .tabs .fab{background:linear-gradient(160deg,var(--a),var(--a2))}
+}
+</style>
+<script id="cab-pil-js">(function(){
+  var t=document.querySelector(".top-in");if(!t)return;
+  var a="1";try{if(localStorage.getItem("sm_cabang")==="2")a="2"}catch(_){}
+  var d=document.createElement("div");d.id="cab-pil";d.setAttribute("role","group");d.setAttribute("aria-label","Pilih cabang");
+  d.innerHTML="<span>Minisoccer</span>"+["1","2"].map(function(n){return '<button type="button" data-c="'+n+'" aria-pressed="'+(n===a)+'" aria-label="Miniso '+n+'">'+n+"</button>"}).join("");
+  d.onclick=function(e){var k=e.target.closest("button");if(!k||k.dataset.c===a)return;
+    try{localStorage.setItem("sm_cabang",k.dataset.c);location.reload()}catch(_){alert("Pilihan cabang tidak bisa disimpan di HP ini.")}};
+  t.insertBefore(d,t.querySelector(".top-xls"));
+})();</script>
+<style id="tema-mockup">
+@media screen and (max-width:599px){
+  html body[data-menu=laporan]{--a:#12775c;--a2:#0f6b53;--bg1:#f0f8f5;--bg2:#d5e9e1}
+  html body[data-menu=tim]{--a:#1f4fa6;--a2:#1b4694;--bg1:#f2f5fb;--bg2:#d7e0f2}
+  html body[data-menu=catatan]{--a:#e08d2a;--a2:#d8831f;--bg1:#fdf5ea;--bg2:#f6dfc0}
+  html body[data-menu=ulasan]{--a:#6b36a8;--a2:#5f2e99;--bg1:#f6f2fa;--bg2:#e4d8f1}
+  /* kepala: logo bulat, nama, pil cabang, unduh di semua menu */
+  html body .top .brand img,html body[data-menu=laporan] .top .brand img{border-radius:0;background:none!important;box-shadow:none!important;border:0!important;padding:0;object-fit:contain}
+  html body[data-menu] .brand small{display:block}
+  html body[data-menu] #cab-pil{display:flex;background:#fff;border-color:#fff;color:#111827;font-weight:700;padding:2px 6px 2px 12px}
+  html body[data-menu] #cab-pil span{margin-right:2px}
+  html body[data-menu] #cab-pil button{width:24px;color:#94a3b8;background:none;font-weight:600}
+  html body[data-menu] #cab-pil button[aria-pressed=true]{color:#111827;font-weight:900;background:var(--bg2)}
+  html body[data-menu] .top .top-xls{display:flex;align-items:center;justify-content:center}
+  /* tombol pintas Tim Main: ikon saja */
+  html body #tim-pintas>button{min-height:48px;align-items:center;justify-content:center;border:1px solid #dbe0e8;border-radius:10px}
+  html body #tim-pintas>button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* pilihan periode: yang aktif berwarna penuh */
+  html body .seg{border:1px solid #dbe0e7}
+  html body .seg button[aria-pressed=true]{box-shadow:0 2px 6px -2px #0f172a55}
+  /* baris tanggal selebar layar */
+  html body .app .nav{margin-left:-16px;margin-right:-16px;border-width:1px 0!important;border-radius:0;box-shadow:none}
+  /* kartu jadwal & catatan */
+  html body .slot::before,html body .mrow::before{opacity:0}
+  html body[data-menu=catatan] .card,html body[data-menu=catatan] .range{border-color:var(--bg2)!important}
+}
+</style>
+<script id="tema-mockup-js">(function(){
+  var m=document.querySelector('meta[name="theme-color"][media="(max-width:599px)"]');if(!m)return;
+  function w(){var c=getComputedStyle(document.body).getPropertyValue("--a").trim();if(c&&matchMedia("(max-width:599px)").matches)m.content=c}
+  new MutationObserver(w).observe(document.body,{attributes:true,attributeFilter:["data-menu","data-cab"]});w();
+})();</script>
+<style id="tombol-pintas-mockup">
+@media screen and (max-width:599px){
+  html body #tim-pintas>button{min-height:44px;height:44px;padding:0;border-radius:10px;box-shadow:0 2px 6px -3px #0f172a30}
+  html body #tim-pintas>button>i{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:0;padding:0}
+  html body #tim-pintas>button>i>*{display:none}
+  html body #tim-pintas>button>i::after{content:"";width:23px;height:23px;background:var(--a);-webkit-mask:var(--ik) center/contain no-repeat;mask:var(--ik) center/contain no-repeat}
+  #tim-pintas #aj-buka{--ik:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M22%202%202%2010.5l7.5%203L18%206l-6.5%209.5%203%207z%27/%3E%3C/svg%3E")}
+  #tim-pintas #ly-buka{--ik:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27m12%202%203%206.6%207%20.8-5.2%204.8%201.4%207.1L12%2017.7l-6.2%203.6%201.4-7.1L2%209.4l7-.8z%27/%3E%3C/svg%3E")}
+  #tim-pintas #km-tambah{--ik:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%277%27%20r%3D%274.5%27/%3E%3Cpath%20d%3D%27M1%2021c0-5%203.5-7.5%208-7.5s8%202.500%208%207.500zM18%206h2.500v3H23v2.500h-2.500v3H18v-3h-2.500V9H18z%27/%3E%3C/svg%3E")}
+  #tim-pintas #km-riwayat{--ik:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.500%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.500%2012A8.500%208.500%200%201%200%206%206L3.500%208.500M3.500%203.500v5h5M12%207.500V12l3.500%202%27/%3E%3C/g%3E%3C/svg%3E")}
+}
+</style>
+<style id="warna-bar-status">
+@media screen and (max-width:599px){
+  html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--sb,#12775c);z-index:2147483001;pointer-events:none}
+  html:has(body[data-menu=tim]){--sb:#1f4fa6}
+  html:has(body[data-menu=catatan]){--sb:#e08d2a}
+  html:has(body[data-menu=ulasan]){--sb:#6b36a8}
+  html:has(body[data-cab="2"][data-menu=laporan]){--sb:#475569}
+  html body .top .top-in{margin-top:env(safe-area-inset-top,0px)}
+  html body #aj-lapis header,html body #ly-lapis header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+}
+</style>
 </body>
 </html>
