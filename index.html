@@ -3274,7 +3274,15 @@ function buildTimExport(lo,hi){
   for(const b of Object.values(S.d.booking||{})){
     if(!b||!b.tgl)continue;const[d,j]=String(b.tgl).split("T");if(d<lo||d>hi)continue;
     const dp=Number(b.dp||0);
-    rows.push(mk(d,(j||"").substring(0,5),String(b.nama||"").trim(),/^member$/i.test(String(b.status||"").trim())?"Member":"Non-Member",{batal:b.batal===true,alasan:String(b.alasanBatal||"").trim(),spar:!!lawanSparing(d,(j||"").substring(0,5),String(b.nama||"").trim()),sk:b.sparringKey||"",dp,mDp:dp>0?(b.metode||"Cash"):""}));
+    const baru=mk(d,(j||"").substring(0,5),String(b.nama||"").trim(),/^member$/i.test(String(b.status||"").trim())?"Member":"Non-Member",{batal:b.batal===true,alasan:String(b.alasanBatal||"").trim(),spar:!!lawanSparing(d,(j||"").substring(0,5),String(b.nama||"").trim()),sk:b.sparringKey||"",dp,mDp:dp>0?(b.metode||"Cash"):""});
+    /* booking kembar (tanggal, jam, dan tim sama) cukup satu baris; DP tidak dijumlahkan, yang aktif menang atas yang batal */
+    const x=rows.findIndex(r=>r.d===baru.d&&r.jam===baru.jam&&nm(r.nama)===nm(baru.nama));
+    if(x<0){rows.push(baru);continue}
+    const lama=rows[x];
+    if(lama.batal!==baru.batal){if(lama.batal)rows[x]=baru;continue}
+    if(baru.dp>lama.dp){lama.dp=baru.dp;lama.mDp=baru.mDp}
+    if(baru.tipe==="Member")lama.tipe="Member";
+    if(!lama.alasan)lama.alasan=baru.alasan;
   }
   /* member mingguan: tampil di tiap tanggal yang cocok harinya */
   const dates=[];for(let t=Date.UTC(+lo.slice(0,4),+lo.slice(5,7)-1,+lo.slice(8,10)),e=Date.UTC(+hi.slice(0,4),+hi.slice(5,7)-1,+hi.slice(8,10));t<=e;t+=864e5)dates.push(new Date(t).toISOString().slice(0,10));
