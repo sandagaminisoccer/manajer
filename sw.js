@@ -2,7 +2,7 @@
    Tujuan: aplikasi cepat dibuka & tetap bisa dibuka saat sinyal lemah/offline.
    Data Firebase TIDAK disentuh di sini.
    >>> Setiap kali upload versi baru index.html ke GitHub, naikkan angka VERSION di bawah. <<< */
-const VERSION = 'v120';
+const VERSION = 'v103';
 const SHELL = 'manager-shell-' + VERSION;
 const LIBS = 'manager-libs-' + VERSION;
 const SHELL_FILES = ['./', 'index.html', 'manifest.json', 'ikon.png', 'ikon-192.png', 'ikon-180.png', 'logo.png', 'ulasan.jpg'];
@@ -31,16 +31,6 @@ const okToCache = (r) => r && (r.ok || r.type === 'opaque');
 async function networkFirst(e) {
   const req = e.request;
   const cache = await caches.open(SHELL);
-  /* pindah cabang (?cabang=): langsung pakai salinan perangkat, tidak menunggu jaringan */
-  const u = new URL(req.url);
-  if (u.searchParams.has('cabang')) {
-    u.search = '';
-    const salinan = (await cache.match(u.href)) || (await cache.match(new URL('index.html', self.registration.scope).href));
-    if (salinan) {
-      e.waitUntil(fetch(u.href, { cache: 'no-cache' }).then((r) => (okToCache(r) ? cache.put(u.href, r) : null)).catch(() => {}));
-      return salinan;
-    }
-  }
   const cached = (await cache.match(req, { ignoreSearch: true })) ||
                  (await cache.match(new URL('index.html', self.registration.scope).href));
   // no-cache: selalu tanya server, jangan pakai cache HTTP browser
